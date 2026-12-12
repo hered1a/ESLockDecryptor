@@ -9,7 +9,7 @@ namespace ESLockDecryptor.Application.Processing;
 
 public class EslockProcessor(ProcessingConfig config, IProcessingReporter? reporter = null)
 {
-    public void Execute()
+    public ProcessingSummary Execute()
     {
         switch (Config.InputPath)
         {
@@ -30,6 +30,13 @@ public class EslockProcessor(ProcessingConfig config, IProcessingReporter? repor
         Reporter?.Info($"  Warnings:         {Stats.Warnings}");
         Reporter?.Info($"  Errors:           {Stats.Errors}");
         Reporter?.Info("================================================================================");
+
+        return new ProcessingSummary(
+            Stats.FilesProcessed,
+            Stats.FilesDecrypted,
+            Stats.FilesSkipped,
+            Stats.Warnings,
+            Stats.Errors);
     }
 
     private void ProcessingFile(FileInfo inputFile, DirectoryInfo? outputDirectory)
@@ -95,9 +102,14 @@ public class EslockProcessor(ProcessingConfig config, IProcessingReporter? repor
                 Stats.IncrementWarnings();
             }
 
-            string outputPath = Path.Combine(
-                outputDirectory!.FullName,
-                plan.OriginalFileName ?? Path.GetFileNameWithoutExtension(inputFile.Name));
+            string outputFileName = OutputFileName.Resolve(plan.OriginalFileName, inputFile.Name);
+            if (plan.OriginalFileName is not null && outputFileName != plan.OriginalFileName)
+            {
+                report?.Warning($"Unsafe or invalid original file name in metadata; saving as '{outputFileName}'.");
+                Stats.IncrementWarnings();
+            }
+
+            string outputPath = Path.Combine(outputDirectory!.FullName, outputFileName);
 
             DecryptFile(inputStream, outputPath, plan, report);
             report?.Success($"File decrypted: {inputFile.Name}");
@@ -116,7 +128,14 @@ public class EslockProcessor(ProcessingConfig config, IProcessingReporter? repor
     {
         Reporter?.Info($"\nProcessing directory: {Config.InputPath.FullName}");
 
-        var eslockFiles = Directory.GetFiles(inputDirectory.FullName, "*.eslock", SearchOption.AllDirectories);
+        var enumerationOptions = new EnumerationOptions
+        {
+            RecurseSubdirectories = true,
+            IgnoreInaccessible = true,
+            MatchCasing = MatchCasing.CaseInsensitive,
+            AttributesToSkip = FileAttributes.None
+        };
+        var eslockFiles = Directory.GetFiles(inputDirectory.FullName, "*.eslock", enumerationOptions);
 
         if (eslockFiles.Length == 0)
         {
@@ -188,13 +207,11 @@ public class EslockProcessor(ProcessingConfig config, IProcessingReporter? repor
         DecryptionPlan plan,
         IProcessingReportScope? report)
     {
+        FileStream outputFileStream;
         try
         {
             FileMode mode = Config.Overwrite ? FileMode.Create : FileMode.CreateNew;
-            using var outputFileStream = new FileStream(outputPath, mode, FileAccess.Write, FileShare.None);
-
-            report?.Info($"Output path: {outputPath}");
-            EslockFileDecryptor.Decrypt(inputStream, outputFileStream, plan);
+            outputFileStream = new FileStream(outputPath, mode, FileAccess.Write, FileShare.None);
         }
         catch (IOException) when (!Config.Overwrite && File.Exists(outputPath))
         {
@@ -205,6 +222,33 @@ public class EslockProcessor(ProcessingConfig config, IProcessingReporter? repor
         {
             throw new Exception($"Failed to access output file. Details: {ex.Message}");
         }
+
+        report?.Info($"Output path: {outputPath}");
+
+        try
+        {
+            using (outputFileStream)
+            {
+                EslockFileDecryptor.Decrypt(inputStream, outputFileStream, plan);
+            }
+        }
+        catch
+        {
+            // Don't leave a partially written file behind: it would look like a valid result
+            // and block a later retry without '--overwrite'.
+            TryDelete(outputPath);
+            throw;
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private StatisticService Stats { get; } = new();
