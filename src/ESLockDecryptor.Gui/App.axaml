@@ -1,0 +1,111 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ESLockDecryptor.Gui.App"
+             RequestedThemeVariant="Default">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBackground" Color="#F4F5F7" />
+                    <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#E2E5EA" />
+                    <SolidColorBrush x:Key="DropZoneBackground" Color="#F8FAFD" />
+                    <SolidColorBrush x:Key="DropZoneActive" Color="#EAF2FD" />
+                    <SolidColorBrush x:Key="MutedText" Color="#5F6670" />
+                    <SolidColorBrush x:Key="Brand" Color="#1F5FBF" />
+                    <SolidColorBrush x:Key="BrandSoft" Color="#E6EEFA" />
+                    <SolidColorBrush x:Key="PrimaryButton" Color="#1F5FBF" />
+                    <SolidColorBrush x:Key="PrimaryButtonHover" Color="#1A52A6" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#1E7B3A" />
+                    <SolidColorBrush x:Key="WarningBrush" Color="#A05A00" />
+                    <SolidColorBrush x:Key="ErrorBrush" Color="#C42B1C" />
+                    <SolidColorBrush x:Key="LegalBadgeBackground" Color="#FFF4E0" />
+                    <SolidColorBrush x:Key="LegalBadgeText" Color="#8A4B00" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBackground" Color="#1C1D20" />
+                    <SolidColorBrush x:Key="CardBackground" Color="#26282C" />
+                    <SolidColorBrush x:Key="CardBorder" Color="#373A40" />
+                    <SolidColorBrush x:Key="DropZoneBackground" Color="#2A2D32" />
+                    <SolidColorBrush x:Key="DropZoneActive" Color="#22344F" />
+                    <SolidColorBrush x:Key="MutedText" Color="#A5ABB3" />
+                    <SolidColorBrush x:Key="Brand" Color="#6EA6F5" />
+                    <SolidColorBrush x:Key="BrandSoft" Color="#24354D" />
+                    <SolidColorBrush x:Key="PrimaryButton" Color="#2F6FD0" />
+                    <SolidColorBrush x:Key="PrimaryButtonHover" Color="#3A7BDD" />
+                    <SolidColorBrush x:Key="SuccessBrush" Color="#5CC77E" />
+                    <SolidColorBrush x:Key="WarningBrush" Color="#F0B54D" />
+                    <SolidColorBrush x:Key="ErrorBrush" Color="#FF8A80" />
+                    <SolidColorBrush x:Key="LegalBadgeBackground" Color="#3D3020" />
+                    <SolidColorBrush x:Key="LegalBadgeText" Color="#F0C27A" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Icons: Material Design Icons (Apache License 2.0), https://pictogrammers.com -->
+            <StreamGeometry x:Key="IconLock">M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z</StreamGeometry>
+            <StreamGeometry x:Key="IconLockOpen">M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10A2,2 0 0,1 6,8H15V6A3,3 0 0,0 12,3A3,3 0 0,0 9,6H7A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,17A2,2 0 0,0 14,15A2,2 0 0,0 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17Z</StreamGeometry>
+            <StreamGeometry x:Key="IconTrayDown">M2 12H4V17H20V12H22V17A2 2 0 0 1 20 19H4A2 2 0 0 1 2 17M11 5H13V12.17L15.59 9.59L17 11L12 16L7 11L8.41 9.59L11 12.17Z</StreamGeometry>
+            <StreamGeometry x:Key="IconFile">M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z</StreamGeometry>
+            <StreamGeometry x:Key="IconFolder">M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z</StreamGeometry>
+            <StreamGeometry x:Key="IconCheck">M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z</StreamGeometry>
+            <StreamGeometry x:Key="IconAlert">M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z</StreamGeometry>
+            <StreamGeometry x:Key="IconError">M12,2C17.53,2 22,6.47 22,12C22,17.53 17.53,22 12,22C6.47,22 2,17.53 2,12C2,6.47 6.47,2 12,2M15.59,7L12,10.59L8.41,7L7,8.41L10.59,12L7,15.59L8.41,17L12,13.41L15.59,17L17,15.59L13.41,12L17,8.41L15.59,7Z</StreamGeometry>
+            <StreamGeometry x:Key="IconClose">M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z</StreamGeometry>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <Fluent2Theme />
+
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="20,18" />
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{DynamicResource MutedText}" />
+        </Style>
+        <Style Selector="TextBlock.step">
+            <Setter Property="Foreground" Value="{DynamicResource Brand}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="{DynamicResource PrimaryButton}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="22,9" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryButtonHover}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.primary:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryButton}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.primary:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource PrimaryButton}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="Foreground" Value="{DynamicResource Brand}" />
+        </Style>
+        <Style Selector="Button.link:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrandSoft}" />
+            <Setter Property="Foreground" Value="{DynamicResource Brand}" />
+        </Style>
+    </Application.Styles>
+</Application>

@@ -1,0 +1,271 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="using:ESLockDecryptor.Gui.Services"
+        x:Class="ESLockDecryptor.Gui.MainWindow"
+        Title="ESLockDecryptor"
+        Width="820" Height="860" MinWidth="640" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackground}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{DynamicResource CardBackground}"
+                BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1"
+                Padding="28,18">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Width="44" Height="44" CornerRadius="10" Background="{DynamicResource BrandSoft}">
+                    <PathIcon Data="{StaticResource IconLockOpen}" Width="22" Height="22"
+                              Foreground="{DynamicResource Brand}" />
+                </Border>
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="ESLockDecryptor" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock Classes="muted" FontSize="13"
+                               Text="Recover files encrypted by ES File Explorer (.eslock)" />
+                </StackPanel>
+                <Border Grid.Column="2" VerticalAlignment="Center" CornerRadius="12" Padding="10,4"
+                        Background="{DynamicResource LegalBadgeBackground}"
+                        ToolTip.Tip="Use this tool only on files you own or are authorized to examine.">
+                    <TextBlock Text="For legal use only" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource LegalBadgeText}" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Content -->
+        <ScrollViewer Grid.Row="1" x:Name="ContentScroller">
+            <StackPanel Margin="28,22" Spacing="16" MaxWidth="900">
+
+                <!-- Step 1: inputs -->
+                <Border Classes="card">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="step" Text="STEP 1" />
+                                <TextBlock Classes="sectionTitle" Text="Choose encrypted files" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="link" x:Name="ClearInputsButton"
+                                    Content="Clear all" VerticalAlignment="Bottom" IsVisible="False"
+                                    Click="OnClearInputs" />
+                        </Grid>
+
+                        <Panel x:Name="DropZone" DragDrop.AllowDrop="True" MinHeight="150">
+                            <Border x:Name="DropZoneBackground" CornerRadius="8"
+                                    Background="{DynamicResource DropZoneBackground}" />
+                            <Rectangle x:Name="DropZoneOutline" RadiusX="8" RadiusY="8"
+                                       Stroke="{DynamicResource CardBorder}" StrokeThickness="1.5"
+                                       StrokeDashArray="5,3" />
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Spacing="10" Margin="16">
+                                <PathIcon Data="{StaticResource IconTrayDown}" Width="30" Height="30"
+                                          Foreground="{DynamicResource Brand}" />
+                                <TextBlock HorizontalAlignment="Center" FontSize="14" FontWeight="SemiBold"
+                                           Text="Drag .eslock files or folders here" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                                    <Button Click="OnAddFiles">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <PathIcon Data="{StaticResource IconFile}" Width="14" Height="14" />
+                                            <TextBlock Text="Add files…" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Click="OnAddFolder">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <PathIcon Data="{StaticResource IconFolder}" Width="14" Height="14" />
+                                            <TextBlock Text="Add folder…" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                                <TextBlock HorizontalAlignment="Center" Classes="muted" FontSize="12"
+                                           Text="Folders are searched for .eslock files, including subfolders." />
+                            </StackPanel>
+                        </Panel>
+
+                        <ItemsControl x:Name="InputList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="s:InputItem">
+                                    <Border CornerRadius="6" Padding="12,8" BorderThickness="1"
+                                            BorderBrush="{DynamicResource CardBorder}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Panel VerticalAlignment="Center">
+                                                <PathIcon Data="{StaticResource IconFolder}" Width="16" Height="16"
+                                                          Foreground="{DynamicResource Brand}" IsVisible="{Binding IsFolder}" />
+                                                <PathIcon Data="{StaticResource IconLock}" Width="16" Height="16"
+                                                          Foreground="{DynamicResource Brand}" IsVisible="{Binding IsFile}" />
+                                            </Panel>
+                                            <StackPanel Grid.Column="1" Margin="10,0" Spacing="1">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                                                <TextBlock Classes="muted" FontSize="12" Text="{Binding Detail}" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Classes="link" Padding="6" VerticalAlignment="Center"
+                                                    ToolTip.Tip="Remove" Click="OnRemoveInput">
+                                                <PathIcon Data="{StaticResource IconClose}" Width="10" Height="10"
+                                                          Foreground="{DynamicResource MutedText}" />
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Step 2: output -->
+                <Border Classes="card">
+                    <StackPanel Spacing="12">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="step" Text="STEP 2" />
+                            <TextBlock Classes="sectionTitle" Text="Choose where to save" />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <Border CornerRadius="6" Padding="12,9" BorderThickness="1"
+                                    BorderBrush="{DynamicResource CardBorder}">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <PathIcon Data="{StaticResource IconFolder}" Width="16" Height="16"
+                                              Foreground="{DynamicResource MutedText}" />
+                                    <TextBlock Grid.Column="1" x:Name="OutputText" Margin="10,0,0,0"
+                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                            <Button Grid.Column="1" Margin="8,0,0,0" Content="Change…" Click="OnChooseOutput" />
+                            <Button Grid.Column="2" Margin="4,0,0,0" Classes="link" x:Name="ResetOutputButton"
+                                    Content="Use default" IsVisible="False" Click="OnResetOutput" />
+                        </Grid>
+                        <CheckBox x:Name="OverwriteCheck" Content="Overwrite existing files" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Advanced -->
+                <Expander x:Name="AdvancedExpander" HorizontalAlignment="Stretch">
+                    <Expander.Header>
+                        <StackPanel Spacing="1">
+                            <TextBlock Classes="sectionTitle" Text="Recovery options" />
+                            <TextBlock Classes="muted" FontSize="12"
+                                       Text="Only needed for damaged files or when the stored key is unusable." />
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel Spacing="16" Margin="4,4,4,8">
+                        <StackPanel Spacing="6">
+                            <TextBlock FontWeight="SemiBold" Text="Decryption key" />
+                            <Grid ColumnDefinitions="220,*">
+                                <ComboBox x:Name="KeySourceBox" HorizontalAlignment="Stretch" SelectedIndex="0"
+                                          SelectionChanged="OnKeySourceChanged">
+                                    <ComboBoxItem Content="Key stored in file" />
+                                    <ComboBoxItem Content="Password" />
+                                    <ComboBoxItem Content="Hexadecimal key" />
+                                </ComboBox>
+                                <TextBox Grid.Column="1" x:Name="SecretBox" Margin="8,0,0,0" IsVisible="False"
+                                         TextChanged="OnSettingsChanged" />
+                            </Grid>
+                            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                                       Text="Normally each file contains its own key. Enter a password or key only if that key is damaged. Files from the same phone usually share one key, so you can copy it from a healthy file." />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <CheckBox x:Name="IgnoreCrcCheck" Content="Ignore CRC errors" />
+                            <TextBlock Classes="muted" FontSize="12" Margin="28,0,0,0" TextWrapping="Wrap"
+                                       Text="Try to decrypt even if the file's metadata checksum doesn't match." />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <CheckBox x:Name="HeuristicCheck" Content="Search for damaged metadata" />
+                            <TextBlock Classes="muted" FontSize="12" Margin="28,0,0,0" TextWrapping="Wrap"
+                                       Text="Scans the end of the file for metadata that isn't in the expected place." />
+                        </StackPanel>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock FontWeight="SemiBold" Text="Raw decryption" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <ComboBox x:Name="RawModeBox" Width="220" SelectedIndex="0"
+                                          SelectionChanged="OnRawModeChanged">
+                                    <ComboBoxItem Content="Off" />
+                                    <ComboBoxItem Content="Automatic" />
+                                    <ComboBoxItem Content="Fully encrypted" />
+                                    <ComboBoxItem Content="Partially encrypted" />
+                                </ComboBox>
+                                <NumericUpDown x:Name="BlockSizeBox" Width="170" Minimum="1" Maximum="1073741824"
+                                               Increment="16" Value="1024" FormatString="0" IsVisible="False"
+                                               ToolTip.Tip="Size of the encrypted block at the start and end of the file, in bytes." />
+                                <TextBlock x:Name="BlockSizeLabel" Text="bytes per encrypted block" Classes="muted"
+                                           VerticalAlignment="Center" IsVisible="False" />
+                            </StackPanel>
+                            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                                       Text="Last resort for truncated files: ignores the metadata and uses default settings. Needs a password or key. The result may be only partly usable." />
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+
+                <!-- Results -->
+                <Border Classes="card" x:Name="ResultsCard" IsVisible="False">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="2">
+                                <TextBlock Classes="sectionTitle" Text="Results" />
+                                <TextBlock x:Name="SummaryText" Classes="muted" FontSize="13" />
+                            </StackPanel>
+                            <Button Grid.Column="1" x:Name="OpenOutputButton" VerticalAlignment="Center"
+                                    IsVisible="False" Click="OnOpenOutput">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Data="{StaticResource IconFolder}" Width="14" Height="14" />
+                                    <TextBlock Text="Open output folder" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                        <ItemsControl x:Name="ResultList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="s:FileResult">
+                                    <Border Padding="4,7" BorderThickness="0,0,0,1"
+                                            BorderBrush="{DynamicResource CardBorder}" Background="Transparent"
+                                            ToolTip.Tip="{Binding ToolTip}">
+                                        <Grid ColumnDefinitions="Auto,Auto,*">
+                                            <Panel Width="18" VerticalAlignment="Center">
+                                                <PathIcon Data="{StaticResource IconCheck}" Width="16" Height="16"
+                                                          Foreground="{DynamicResource SuccessBrush}" IsVisible="{Binding IsDecrypted}" />
+                                                <PathIcon Data="{StaticResource IconAlert}" Width="16" Height="16"
+                                                          Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding HasWarnings}" />
+                                                <PathIcon Data="{StaticResource IconError}" Width="16" Height="16"
+                                                          Foreground="{DynamicResource ErrorBrush}" IsVisible="{Binding IsFailed}" />
+                                            </Panel>
+                                            <TextBlock Grid.Column="1" Margin="10,0" Text="{Binding FileName}"
+                                                       FontWeight="SemiBold" VerticalAlignment="Center" MaxWidth="300"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Message}" Classes="muted"
+                                                       VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer -->
+        <Border Grid.Row="2" Background="{DynamicResource CardBackground}"
+                BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,1,0,0" Padding="28,14">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="6" Margin="0,0,16,0">
+                    <TextBlock x:Name="StatusText" TextWrapping="Wrap" Classes="muted" />
+                    <ProgressBar x:Name="Progress" IsVisible="False" Minimum="0" Height="4" MinHeight="4" />
+                </StackPanel>
+                <Button Grid.Column="1" x:Name="DecryptButton" Classes="primary" Click="OnDecrypt">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconLockOpen}" Width="15" Height="15" Foreground="White" />
+                        <TextBlock Text="Decrypt" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
