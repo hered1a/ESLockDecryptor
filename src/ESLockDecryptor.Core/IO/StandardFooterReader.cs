@@ -33,7 +33,7 @@ public sealed class StandardFooterReader : IFooterReader
 
             int footerLength = BinaryPrimitives.ReadInt32BigEndian(buffer[^4..]);
 
-            if (footerLength <= 0 || footerLength > maxFooterSize || footerLength >= fileLength)
+            if (footerLength < minFooterSize || footerLength > maxFooterSize || footerLength >= fileLength)
             {
                 throw new InvalidDataException("Incorrect footer length. "
                     + "Use the '--heuristic' option to try to find a valid footer.");

@@ -224,9 +224,9 @@ rootCommand.SetAction(parseResult =>
     reporter.Info("================================================================================");
 
     var processor = new EslockProcessor(config, reporter);
-    processor.Execute();
+    var summary = processor.Execute();
 
-    return 0;
+    return summary.HasErrors ? 1 : 0;
 });
 
 ParseResult parseResult = rootCommand.Parse(args);

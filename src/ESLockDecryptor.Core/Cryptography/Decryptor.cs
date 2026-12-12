@@ -33,14 +33,7 @@ public static class EslockDecryptor
                 throw new InvalidOperationException("Encrypted blocks are larger than the file length.");
             }
 
-            var buffer = new byte[firstBlockLength];
-            inputStream.ReadExactly(buffer, 0, buffer.Length);
-            byte[] decryptedFirstBlock;
-            using (var decryptor = aes.CreateDecryptor())
-            {
-                decryptedFirstBlock = decryptor.TransformFinalBlock(buffer, 0, buffer.Length);
-            }
-            outputStream.Write(decryptedFirstBlock, 0, decryptedFirstBlock.Length);
+            DecryptCfb(aes, inputStream, outputStream, firstBlockLength);
 
             if (middlePartLength > 0)
             {
@@ -49,20 +42,12 @@ public static class EslockDecryptor
 
             if (lastBlockLength > 0)
             {
-                inputStream.ReadExactly(buffer, 0, buffer.Length);
-                byte[] decryptedLastBytes;
-                using (var decryptor = aes.CreateDecryptor())
-                {
-                    decryptedLastBytes = decryptor.TransformFinalBlock(buffer, 0, buffer.Length);
-                }
-                outputStream.Write(decryptedLastBytes, 0, decryptedLastBytes.Length);
+                DecryptCfb(aes, inputStream, outputStream, lastBlockLength);
             }
         }
         else
         {
-            using var decryptor = aes.CreateDecryptor();
-            using var cryptoStream = new CryptoStream(inputStream, decryptor, CryptoStreamMode.Read);
-            cryptoStream.CopyTo(outputStream, count: originalFileLength);
+            DecryptCfb(aes, inputStream, outputStream, originalFileLength);
         }
     }
 
@@ -87,6 +72,45 @@ public static class EslockDecryptor
         var decrypted = decryptor.TransformFinalBlock(buffer, 0, normalizedLength);
 
         return Encoding.UTF8.GetString(decrypted, 0, nameLength);
+    }
+
+    /// <summary>
+    /// Decrypts up to <paramref name="count"/> bytes as one CFB segment starting from the IV.
+    /// The final chunk is zero-padded to the AES block size and the result trimmed, because
+    /// .NET rejects incomplete blocks with <see cref="PaddingMode.None"/>. Stops early if the
+    /// input ends (truncated files).
+    /// </summary>
+    private static void DecryptCfb(Aes aes, Stream input, Stream output, long count)
+    {
+        const int blockSize = 16;
+        byte[] buffer = new byte[81920]; // multiple of blockSize
+        byte[] decrypted = new byte[buffer.Length];
+
+        using var decryptor = aes.CreateDecryptor();
+        long remaining = count;
+
+        while (remaining > 0)
+        {
+            int toRead = (int)Math.Min(buffer.Length, remaining);
+            int read = input.ReadAtLeast(buffer.AsSpan(0, toRead), toRead, throwOnEndOfStream: false);
+            if (read == 0)
+                break;
+
+            bool isLastChunk = read < buffer.Length || read == remaining;
+            if (!isLastChunk)
+            {
+                int written = decryptor.TransformBlock(buffer, 0, read, decrypted, 0);
+                output.Write(decrypted, 0, written);
+                remaining -= read;
+                continue;
+            }
+
+            int paddedLength = (read + blockSize - 1) / blockSize * blockSize;
+            Array.Clear(buffer, read, paddedLength - read);
+            byte[] finalBlock = decryptor.TransformFinalBlock(buffer, 0, paddedLength);
+            output.Write(finalBlock, 0, read);
+            break;
+        }
     }
 
     private static Aes CreateAes(byte[] key)
