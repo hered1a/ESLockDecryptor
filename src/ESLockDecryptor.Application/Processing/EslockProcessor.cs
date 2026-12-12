@@ -41,7 +41,7 @@ public class EslockProcessor(ProcessingConfig config, IProcessingReporter? repor
 
     private void ProcessingFile(FileInfo inputFile, DirectoryInfo? outputDirectory)
     {
-        using var report = Reporter?.BeginScope();
+        using var report = Reporter?.BeginScope(inputFile.FullName);
         report?.Info($"\nProcessing file: {inputFile.FullName}");
 
         try

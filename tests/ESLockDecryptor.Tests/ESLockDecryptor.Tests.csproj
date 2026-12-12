@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/ESLockDecryptor.Core/ESLockDecryptor.Core.csproj" />
     <ProjectReference Include="../../src/ESLockDecryptor.Application/ESLockDecryptor.Application.csproj" />
+    <ProjectReference Include="../../src/ESLockDecryptor.Gui/ESLockDecryptor.Gui.csproj" />
   </ItemGroup>
 
   <ItemGroup>
