@@ -159,6 +159,26 @@ If you prefer to build the application yourself, ensure you have the **.NET 10 S
     ```bash
     dotnet build --configuration Release
     ```
+3.  Run the tests:
+    ```bash
+    dotnet test
+    ```
+
+### Desktop GUI
+
+`src/ESLockDecryptor.Gui` is a desktop app (Avalonia, runs on Windows, macOS and Linux) built on the same core. Add `.eslock` files or folders by dragging them in or browsing, choose where to save, and press **Decrypt**. Each file is listed with its result. The recovery options from the command line (password or key, ignore CRC, heuristic search, raw decryption) are under **Recovery options**.
+
+<img width="600" alt="ESLockDecryptor desktop GUI" src="docs/screenshots/gui-results-light.png"/>
+
+Run it from source:
+```bash
+dotnet run --project src/ESLockDecryptor.Gui
+```
+
+Build a standalone Windows executable:
+```bash
+dotnet publish src/ESLockDecryptor.Gui -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/gui-win-x64
+```
 
 ## Issues & Contributing
 
